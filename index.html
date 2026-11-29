@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smash Burger · Defensa TFI</title>
+<style>
+/* ──────────────────────────────────────────────────────────────────────────
+   PLANCHA Y TICKET
+   El escenario es hierro templado: un carbón cálido con grano, iluminado desde
+   arriba por una lámpara de calor. Sobre él flotan los diagramas como comandas
+   de papel, con el borde superior perforado. Dos voces tipográficas: la
+   condensada pesada del cartel de menú, y la monoespaciada del ticket térmico.
+   ────────────────────────────────────────────────────────────────────────── */
+:root{
+  /* paleta del TFI, definida por el grupo */
+  --hierro:#3B2824;  --hierro2:#584138;  --borde:#73564A;
+  --lampara:#DBA355; --birome:#A5AD7E;   --brasa:#CB7139;
+  --dorado:#BD9B53;
+  /* un color por caso de uso, calcados del diagrama del documento (pág. 54).
+     CU-03 se invierte: en papel es el más oscuro, acá el más claro. */
+  --cu1:#DBA355; --cu2:#BD9B53; --cu3:#FEF7EA;
+  --cu4:#CB7139; --cu5:#DBA355; --cuX:#A5AD7E;
+  --hueso:#FEF7EA;   --humo:#E5D5C0;     --papel:#FEF7EA;
+  --cartel:"Fira Sans Condensed","Fira Sans Compressed","Archivo Narrow",system-ui,sans-serif;
+  --texto:"Fira Sans","Open Sans",system-ui,sans-serif;
+  --ticket:"JetBrains Mono","CaskaydiaCove NFM","DejaVu Sans Mono",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--hierro);color:var(--hueso);font-family:var(--texto);
+  overflow:hidden;-webkit-font-smoothing:antialiased}
+
+/* grano del hierro + luz de la lámpara */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(130vh 95vh at 16% -14%, rgba(219,163,85,.10), transparent 64%)}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.28;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='.055'/></svg>")}
+
+/* ─── riel ─── */
+#riel{position:fixed;left:0;top:0;bottom:0;width:60px;z-index:40;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;background:linear-gradient(90deg,rgba(0,0,0,.4),transparent)}
+#riel button{all:unset;cursor:pointer;padding:5px 0;width:34px;display:flex;justify-content:center;
+  transition:opacity .3s}
+#riel button::before{content:"";width:20px;height:2px;background:var(--borde);border-radius:2px;
+  transition:background .3s,width .3s}
+#riel button:hover::before{background:var(--humo)}
+#riel button[aria-current="true"]::before{background:var(--lampara);width:32px;box-shadow:0 0 12px rgba(219,163,85,.6)}
+#riel button:focus-visible{outline:2px solid var(--birome);outline-offset:4px}
+
+/* ─── vistas ─── */
+.vista{position:fixed;inset:0;z-index:2;padding:clamp(30px,4.4vw,66px);padding-left:clamp(78px,7vw,122px);
+  display:none;flex-direction:column;overflow:hidden}
+.vista.on{display:flex}
+.vista.on{animation:aparece .14s ease-out}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+.ceja{font-family:var(--ticket);font-size:clamp(.74rem,.92vw,.88rem);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--humo);margin-bottom:1rem;flex:0 0 auto;display:flex;align-items:center;gap:.75rem}
+.ceja b{color:var(--lampara);font-weight:700}
+.ceja::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--borde),transparent)}
+h1,h2{font-family:var(--cartel);font-weight:800;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,7.4vw,6.4rem);line-height:.94}
+h2{font-size:clamp(1.7rem,3.6vw,3rem);line-height:1.02;margin-bottom:.7rem}
+.bajada{font-size:clamp(1.05rem,1.4vw,1.34rem);color:var(--humo);max-width:58ch;line-height:1.52;margin:0;font-weight:400}
+.bajada b{color:var(--hueso);font-weight:500}
+.cuerpo{flex:1 1 auto;min-height:0;display:flex;gap:clamp(18px,2.4vw,42px);margin-top:1.2rem}
+.col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:clamp(1rem,1.9vh,1.5rem);justify-content:center}
+.col.lado{flex:0 0 clamp(248px,24vw,360px)}
+
+/* ─── comanda de papel ─── */
+.papel{flex:1 1 auto;min-height:0;background:var(--papel);border-radius:3px;padding:20px 15px 15px;
+  display:flex;align-items:center;justify-content:center;cursor:zoom-in;position:relative;
+  box-shadow:0 28px 70px rgba(0,0,0,.58),0 2px 0 rgba(255,255,255,.07) inset}
+.papel::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;
+  background:radial-gradient(circle at 5px 0, transparent 4px, var(--papel) 4.4px) 0 0/10px 9px repeat-x}
+.papel img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.papel .lup{position:absolute;right:11px;bottom:9px;font-family:var(--ticket);font-size:.7rem;
+  letter-spacing:.07em;color:#73564A;text-transform:uppercase;opacity:0;transition:opacity .25s}
+.papel:hover .lup{opacity:1}
+
+/* ─── piezas ─── */
+.cifra{border-left:2px solid var(--lampara);padding-left:.9rem}
+.cifra .n{font-family:var(--cartel);font-size:clamp(1.9rem,3vw,2.7rem);font-weight:800;line-height:.92;
+  letter-spacing:-.02em}
+.cifra .q{font-family:var(--ticket);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--humo);margin-top:.35rem}
+.cita{border-left:2px solid var(--birome);padding-left:1rem;font-size:clamp(1.1rem,1.45vw,1.4rem);line-height:1.45;font-weight:400}
+.cita cite{display:block;font-style:normal;font-family:var(--ticket);font-size:.6rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--humo);margin-top:.55rem}
+ul.lista{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:clamp(.6rem,1.3vh,1.05rem)}
+ul.lista li{padding-left:1.4rem;position:relative;color:var(--humo);line-height:1.46;font-size:clamp(1.05rem,1.38vw,1.3rem);font-weight:400}
+ul.lista li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:1px;background:var(--lampara)}
+ul.lista li[data-cu]::before{width:10px;height:10px;top:.42em;border-radius:3px}
+ul.lista li[data-cu="1"]::before{background:var(--cu1)}
+ul.lista li[data-cu="2"]::before{background:var(--cu2)}
+ul.lista li[data-cu="3"]::before{background:var(--cu3)}
+ul.lista li[data-cu="4"]::before{background:var(--cu4)}
+ul.lista li[data-cu="5"]::before{background:var(--cu5)}
+ul.lista li[data-cu="x"]::before{background:var(--cuX)}
+ul.lista li b{color:var(--hueso);font-weight:500}
+
+/* ─── portada ─── */
+.portada{justify-content:center}
+.portada .sello{font-family:var(--ticket);font-size:.66rem;letter-spacing:.34em;color:var(--lampara);
+  text-transform:uppercase;margin-bottom:1.5rem}
+.portada h1{max-width:15ch;margin-bottom:1.1rem}
+.portada .pie{margin-top:2.6rem;display:flex;gap:clamp(1.6rem,4vw,3.4rem);flex-wrap:wrap;
+  font-family:var(--ticket);font-size:.63rem;letter-spacing:.13em;color:var(--humo);text-transform:uppercase}
+.portada .pie span{display:block;color:var(--hueso);margin-top:.35rem;letter-spacing:.04em;
+  font-family:var(--texto);text-transform:none;font-size:.86rem}
+
+/* ─── prototipo ─── */
+.marco{flex:1 1 auto;min-height:0;border:1px solid var(--borde);border-radius:7px;overflow:hidden;
+  background:var(--papel);position:relative;box-shadow:0 28px 70px rgba(0,0,0,.55)}
+.marco .barra{height:26px;background:var(--hierro2);border-bottom:1px solid var(--borde);display:flex;
+  align-items:center;padding:0 .7rem;gap:.4rem}
+.marco .barra i{width:7px;height:7px;border-radius:50%;background:var(--borde)}
+.marco .barra span{margin-left:.5rem;font-family:var(--ticket);font-size:.56rem;letter-spacing:.12em;
+  color:var(--humo);text-transform:uppercase}
+.marco iframe{width:100%;height:calc(100% - 26px);border:0;display:block;background:var(--papel)}
+
+/* ─── cadena de trazabilidad (CU-03) ─── */
+.cadena{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center;flex:0 0 auto;margin-bottom:.85rem}
+.cadena button{all:unset;cursor:pointer;font-family:var(--ticket);font-size:clamp(.74rem,.92vw,.88rem);letter-spacing:.05em;
+  text-transform:uppercase;border:1px solid var(--borde);border-radius:3px;padding:.46rem .72rem;
+  color:var(--humo);transition:all .28s;white-space:nowrap}
+.cadena button:hover{border-color:var(--humo);color:var(--hueso)}
+.cadena button[aria-selected="true"]{border-color:var(--lampara);color:var(--hierro);
+  background:var(--lampara);box-shadow:0 0 18px rgba(219,163,85,.35)}
+.cadena button:focus-visible{outline:2px solid var(--birome);outline-offset:3px}
+.cadena .flecha{color:var(--dorado);font-size:.85rem;user-select:none;opacity:.6}
+.panel{display:none;flex:1 1 auto;min-height:0;gap:clamp(16px,2.2vw,38px)}
+.panel.on{display:flex;animation:aparece .14s ease-out}
+.pasos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(.34rem,.75vh,.7rem);
+  overflow-y:auto;min-height:0;justify-content:center}
+.pasos li{display:flex;gap:.85rem;font-size:clamp(1.05rem,1.42vw,1.36rem);line-height:1.44;font-weight:400;color:var(--humo)}
+.pasos li .p{font-family:var(--ticket);font-size:.8rem;color:var(--dorado);min-width:3.3rem;
+  padding-top:.15rem;white-space:nowrap;text-align:right}
+.pasos li.sis{color:var(--hueso)}
+.pasos li.sis .p{color:var(--lampara)}
+.pasos li.ojo{color:var(--birome)}
+.pasos li.ojo .p{color:var(--birome)}
+.pasos li.sis .p::after{content:" sis";font-size:.74em;opacity:.7}
+.pasos li.ojo .p::after{content:" ext";font-size:.74em;opacity:.85}
+.clave{display:flex;gap:1.4rem;font-family:var(--ticket);font-size:.72rem;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--humo);flex:0 0 auto;margin-bottom:.6rem}
+.clave span{display:flex;align-items:center;gap:.4rem}
+.clave i{width:12px;height:12px;border-radius:2px;display:block}
+.ficha{border:1px solid var(--borde);border-radius:5px;padding:clamp(.8rem,1.5vh,1.15rem) 1rem;background:rgba(0,0,0,.22)}
+.ficha h4{margin:0 0 .5rem;font-family:var(--ticket);font-size:.8rem;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--lampara);font-weight:600}
+.ficha p{margin:0;font-size:clamp(1rem,1.25vw,1.18rem);line-height:1.48;color:var(--humo);font-weight:400}
+.ficha code{font-family:var(--ticket);font-size:.78rem;color:var(--hueso);background:rgba(219,163,85,.1);
+  padding:.1rem .3rem;border-radius:2px}
+.alerta{border-left:2px solid var(--brasa);padding-left:.9rem}
+.alerta b{color:var(--brasa)}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;flex:0 0 auto}
+.plata{display:flex;flex-direction:column;gap:.55rem}
+.plata .fila2{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+  padding-bottom:.5rem;border-bottom:1px solid var(--borde)}
+.plata .fila2 span{font-size:clamp(.9rem,1.1vw,1.05rem);color:var(--humo);font-weight:300}
+.plata .fila2 b{font-family:var(--ticket);font-size:clamp(.95rem,1.25vw,1.2rem);color:var(--hueso);font-weight:500;
+  font-variant-numeric:tabular-nums}
+.plata .fila2.total{border-bottom:0;border-top:1px solid var(--lampara);padding-top:.7rem;margin-top:.2rem}
+.plata .fila2.total span{color:var(--hueso)}
+.plata .fila2.total b{color:var(--lampara);font-size:clamp(1.2rem,1.9vw,1.7rem)}
+
+#avisoIframe{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:50;
+  font-family:var(--ticket);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--brasa);color:#fff;padding:.5rem .9rem;border-radius:4px;
+  box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#avisoIframe b{font-weight:700}
+
+/* ─── cronómetro ─── */
+/* ─── buscador ─── */
+#salto{position:fixed;inset:0;z-index:60;background:rgba(9,7,3,.86);display:none;
+  align-items:flex-start;justify-content:center;padding-top:13vh}
+#salto.on{display:flex}
+#salto .cuadro{width:min(540px,92vw);background:var(--hierro2);border:1px solid var(--borde);
+  border-radius:8px;overflow:hidden;box-shadow:0 34px 100px rgba(0,0,0,.7)}
+#salto input{all:unset;display:block;width:100%;padding:1rem 1.15rem;font-size:1rem;color:var(--hueso);
+  font-family:var(--texto);border-bottom:1px solid var(--borde)}
+#salto input::placeholder{color:var(--humo)}
+#salto ul{list-style:none;margin:0;padding:.35rem;max-height:46vh;overflow-y:auto}
+#salto li{padding:.58rem .8rem;border-radius:5px;cursor:pointer;display:flex;gap:.85rem;align-items:baseline}
+#salto li .num{font-family:var(--ticket);font-size:.6rem;color:var(--humo);min-width:1.5rem}
+#salto li.sel{background:rgba(219,163,85,.15);color:var(--lampara)}
+#salto li.sel .num{color:var(--lampara)}
+
+/* ─── lupa ─── */
+#lupa{position:fixed;inset:0;z-index:70;background:rgba(7,5,2,.96);display:none;align-items:center;
+  justify-content:center;cursor:grab;overflow:hidden}
+#lupa.on{display:flex}
+#lupa.arrastra{cursor:grabbing}
+#lupa img{max-width:none;transform-origin:center;user-select:none;-webkit-user-drag:none}
+#lupa .ayuda{position:fixed;bottom:17px;left:50%;transform:translateX(-50%);font-family:var(--ticket);
+  font-size:.6rem;letter-spacing:.12em;color:var(--humo);background:rgba(0,0,0,.65);padding:.4rem .85rem;
+  border-radius:4px;text-transform:uppercase}
+
+#pista{position:fixed;left:50%;bottom:13px;transform:translateX(-50%);z-index:35;font-family:var(--ticket);
+  font-size:.72rem;letter-spacing:.07em;color:var(--dorado);text-transform:uppercase;transition:opacity .6s}
+#pista.ido{opacity:0}
+@media (max-width:680px){
+  #riel{display:none}
+  .vista{padding:18px}
+  .cuerpo{flex-direction:column}
+  .col.lado{flex:0 0 auto}
+}
+</style>
+</head>
+<body>
+
+<nav id="riel" aria-label="Secciones"></nav>
+
+<section class="vista portada" data-min="1" data-tit="Portada" data-keys="inicio portada titulo grupo integrantes catedra">
+  <div class="sello">UTN · Facultad Regional Tucumán · Anexo Concepción</div>
+  <h1>Sistema de Gestión de Pedidos</h1>
+  <p class="bajada">Trabajo Final Integrador de Análisis de Sistemas de Información.
+     Un análisis completo sobre un negocio real: <b>Smash&nbsp;Burger</b>.</p>
+  <div class="pie">
+    <div>Grupo 11 · Comisión 2KA01<span>Fernández Espinoza · Zurita · Oyola · Amayo</span></div>
+    <div>Cátedra<span>Ing. Adriana Sueldo · Ing. Roberto Elias</span></div>
+    <div>Relevamiento<span>Junio a Noviembre de 2026</span></div>
+  </div>
+</section>
+
+<section class="vista" data-min="3" data-tit="El proyecto y la empresa" data-keys="problema empresa negocio smash burger comanda papel whatsapp relevamiento entrevista">
+  <div class="ceja"><b>01</b> El proyecto y la empresa</div>
+  <h2>Todo el negocio pasa por un papel escrito a mano</h2>
+  <div class="cuerpo">
+    <div class="col">
+      <p class="bajada">Smash Burger toma los pedidos por WhatsApp y los anota en una comanda de papel.
+        Esa comanda viaja a la cocina, vuelve a la caja, y al cierre alguien suma todo a mano.
+        No hay sistema: hay memoria, papel y confianza.</p>
+      <ul class="lista">
+        <li><b>El pedido se transcribe tres veces</b> — del chat al papel, del papel a la cocina, del papel a la caja.</li>
+        <li><b>El cierre se hace sumando comandas.</b> Si falta una, falta plata y no se sabe de cuál.</li>
+        <li><b>Nadie sabe el estado de un pedido</b> sin ir a preguntar a la cocina.</li>
+      </ul>
+      <blockquote class="cita">«No tenemos ningún sistema.»<cite>El referente del negocio · entrevista inicial</cite></blockquote>
+    </div>
+    <div class="col lado">
+      <div class="cifra"><div class="n">50&ndash;60</div><div class="q">pedidos un sábado</div></div>
+      <div class="cifra"><div class="n">15&ndash;25</div><div class="q">pedidos entre semana</div></div>
+      <div class="cifra"><div class="n">3</div><div class="q">puestos tocan el mismo pedido</div></div>
+      <div class="cifra"><div class="n">0</div><div class="q">sistemas en uso</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="2" data-tit="Organigrama · dónde intervenimos" data-keys="organigrama areas alcance cocina atencion finanzas caja direccion">
+  <div class="ceja"><b>02</b> Organigrama · dónde intervenimos</div>
+  <h2>El sistema toca tres áreas de las siete</h2>
+  <div class="cuerpo">
+    <div class="col">
+      <div class="papel"><img src="img/doc-organigrama.png" alt="Departamentos involucrados en la Gestión de Pedidos"><span class="lup">clic para ampliar</span></div>
+    </div>
+    <div class="col lado">
+      <p class="bajada">El alcance no es «la empresa»: son los tres puestos por los que pasa un pedido,
+        desde que entra por WhatsApp hasta que se cierra la caja.</p>
+      <ul class="lista">
+        <li><b>Cocina</b> consulta pedidos habilitados y registra el fin de la preparación.</li>
+        <li><b>Atención al Cliente</b> registra el pedido y los datos del cliente.</li>
+        <li><b>Finanzas</b> — el puesto de Caja — verifica cobros, abre y cierra.</li>
+      </ul>
+      <p class="bajada" style="font-size:.88rem">Panificación, Cadetería y Compras quedan fuera: no operan el sistema.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="3" data-tit="Procesos actuales · BPD" data-keys="bpd bpmn proceso negocio diagrama actividad carril pago">
+  <div class="ceja"><b>03</b> Procesos actuales · diagrama de proceso de negocio</div>
+  <h2>Así funciona hoy, sin sistema</h2>
+  <div class="cuerpo">
+    <div class="col"><div class="papel"><img src="img/doc-bpd.png" alt="BPD de verificación y complemento del pago"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <p class="bajada">Siete procesos relevados y modelados en BPMN, con un carril por responsable.
+        Este es el más complejo: <b>verificación y complemento del pago</b>.</p>
+      <ul class="lista">
+        <li><b>Atención al Cliente</b> comunica el importe y espera.</li>
+        <li><b>Caja</b> consulta Mercado Pago a mano y decide si el pago está completo.</li>
+        <li><b>El excedente</b> abre una rama entera: devolución por intervención del dueño.</li>
+      </ul>
+      <p class="bajada" style="font-size:.88rem">Cada uno de los siete es un caso de uso candidato.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="3" data-tit="Diagrama de bloque" data-keys="bloque subsistemas sistema frontera alcance modulos">
+  <div class="ceja"><b>04</b> Diagrama de bloque · sistemas y subsistemas</div>
+  <h2>Qué hace el sistema y qué queda afuera</h2>
+  <div class="cuerpo">
+    <div class="col"><div class="papel"><img src="img/doc-bloque.png" alt="Diagrama de bloque"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <p class="bajada">Cinco subsistemas en el recorrido principal y tres de apoyo.
+        El marco delimita qué es responsabilidad del sistema.</p>
+      <ul class="lista">
+        <li><b>Recorrido principal</b> — registro, control de pagos, programación, comandas, ticket.</li>
+        <li><b>Apoyo</b> — precios, cancelaciones, apertura y cierre.</li>
+        <li><b>Afuera</b> — WhatsApp, Mercado Pago y el reparto siguen siendo manuales.</li>
+      </ul>
+      <p class="bajada" style="font-size:.88rem">Esa frontera es la que después se vuelve los cinco casos de uso.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="3" data-tit="Modelo de dominio" data-keys="dominio clases conceptual pedido cobro ticket entidades">
+  <div class="ceja"><b>05</b> Modelo de dominio</div>
+  <h2>Los conceptos del negocio, no las clases del programa</h2>
+  <div class="cuerpo">
+    <div class="col"><div class="papel"><img src="img/doc-dominio.png" alt="Modelo de dominio"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <p class="bajada">Trece clases conceptuales. Cada una existe en el negocio antes de que exista el sistema:
+        el dueño ya habla de pedidos, cobros y cierres.</p>
+      <ul class="lista">
+        <li><b>Pedido y LineaDePedido</b> — el núcleo, con sus adicionales.</li>
+        <li><b>Cobro y Ticket</b> — se sumaron después, por devolución de la cátedra.</li>
+        <li><b>CierreDeCaja, Devolucion, Cancelacion</b> — lo que hoy se resuelve a mano.</li>
+      </ul>
+      <p class="bajada" style="font-size:.88rem">Varias veces tuvimos que sacar cosas que eran decisiones de
+        programación y no conceptos del negocio.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="4" data-tit="Prototipo · funcionando" data-keys="prototipo demo pantallas interfaz vivo aplicacion">
+  <div class="ceja"><b>06</b> Prototipo no operacional · funcionando</div>
+  <h2>El mismo pedido, ahora en pantalla</h2>
+  <div class="cuerpo">
+    <div class="col">
+      <div class="marco">
+        <div class="barra"><i></i><i></i><i></i><span>Prototipo · Smash Burger</span></div>
+        <iframe src="prototipo.html" title="Prototipo del sistema" loading="lazy"></iframe>
+      </div>
+    </div>
+    <div class="col lado">
+      <p class="bajada">No es una maqueta de pantallas: es el prototipo navegable, corriendo acá adentro.
+        Se puede operar durante la exposición.</p>
+      <ul class="lista">
+        <li><b>Los tres puestos</b> — Atención, Caja y Cocina, cada uno con su vista.</li>
+        <li><b>El recorrido completo</b> de un pedido, de la toma al despacho.</li>
+        <li><b>Datos en memoria</b> — no hay persistencia todavía, y está declarado en el informe.</li>
+      </ul>
+      <p class="bajada" style="font-size:.88rem">Si la vista queda chica, se abre aparte en
+        <span style="font-family:var(--ticket);color:var(--lampara)">prototipo.html</span>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="3" data-tit="Diagrama de casos de uso" data-keys="casos de uso cu diagrama actores cu01 cu02 cu03 cu04 cu05 despachar">
+  <div class="ceja"><b>07</b> Modelo de casos de uso</div>
+  <h2>Seis casos de uso en el diagrama, cinco desarrollados</h2>
+  <div class="cuerpo">
+    <div class="col"><div class="papel"><img src="img/doc-cu.png" alt="Diagrama de casos de uso"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <p class="bajada">El diagrama identifica seis casos de uso del sistema. Por indicación
+        de la cátedra, <b>se desarrollaron cinco</b> con su documentación completa.</p>
+      <ul class="lista">
+        <li data-cu="1"><b>CU-01 Iniciar sesión</b> — Usuario, cualquiera de los cuatro roles.</li>
+        <li data-cu="2"><b>CU-02 Registrar pedido</b> — Atención al Cliente.</li>
+        <li data-cu="3"><b>CU-03 Verificar pago</b> — Caja. <span style="color:var(--lampara)">El que vamos a recorrer entero.</span></li>
+        <li data-cu="4"><b>CU-04 Gestionar preparación de pedido</b> — Cocina.</li>
+        <li data-cu="5"><b>CU-05 Arquear y cerrar caja</b> — Caja, con el Dueño como actor secundario.</li>
+      </ul>
+      <ul class="lista" style="margin-top:.55rem"><li data-cu="x" style="font-size:.95rem"><b>Despachar pedido</b> figura en el diagrama pero no se desarrolló: quedó fuera del recorte acordado.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="7" data-tit="CU-03 · recorrido completo" data-keys="cu03 verificar pago recorrido trazabilidad cadena">
+  <div class="ceja"><b>08</b> CU-03 Verificar pago · del caso de uso al prototipo</div>
+  <h2>Un solo caso de uso, atravesando todos los modelos</h2>
+  <div class="cadena" id="cad" role="tablist">
+    <button role="tab" aria-selected="true">Caso de uso</button><span class="flecha">→</span>
+    <button role="tab" aria-selected="false">Secuencia</button><span class="flecha">→</span>
+    <button role="tab" aria-selected="false">Contratos</button><span class="flecha">→</span>
+    <button role="tab" aria-selected="false">Dominio</button><span class="flecha">→</span>
+    <button role="tab" aria-selected="false">Estados</button><span class="flecha">→</span>
+    <button role="tab" aria-selected="false">Análisis</button><span class="flecha">→</span>
+    <button role="tab" aria-selected="false">Validación</button>
+  </div>
+
+  <div class="panel on">
+    <div class="col">
+      <ul class="pasos">
+        <li><span class="p">1</span><span>Caja solicita consultar los pedidos pendientes de pago.</span></li>
+        <li class="sis"><span class="p">2</span><span>El sistema muestra los pedidos pendientes con número, cliente e importe total.</span></li>
+        <li><span class="p">3</span><span>Caja selecciona el pedido.</span></li>
+        <li class="sis"><span class="p">4</span><span>El sistema muestra el total, los cobros registrados y el importe pendiente.</span></li>
+        <li class="ojo"><span class="p">5</span><span>Caja comprueba la acreditación en Mercado Pago, usando el comprobante como guía.</span></li>
+        <li><span class="p">6</span><span>Caja ingresa el N.º de movimiento y el importe consultados.</span></li>
+        <li class="sis"><span class="p">7</span><span>El sistema verifica que el N.º de movimiento no esté registrado previamente.</span></li>
+        <li class="sis"><span class="p">8</span><span>El sistema registra el cobro y lo asocia al pedido.</span></li>
+        <li class="sis"><span class="p">9</span><span>El sistema actualiza el saldo e informa que el importe está cubierto.</span></li>
+        <li><span class="p">10</span><span>Caja confirma el pago completo.</span></li>
+        <li class="sis"><span class="p">11</span><span>El sistema registra la confirmación del pago.</span></li>
+        <li class="sis"><span class="p">12</span><span>El sistema aplica la habilitación según el pedido sea inmediato o programado.</span></li>
+      </ul>
+    </div>
+    <div class="col lado">
+      <div class="ficha"><h4>Actor principal</h4><p>Caja. Secundarios: Cliente y Dueño.</p></div>
+      <div class="ficha"><h4>El paso 5 es el importante</h4>
+        <p>Caja consulta Mercado Pago <b style="color:var(--birome)">fuera del sistema</b>.
+        Por eso en el diagrama de secuencia <b style="color:var(--birome)">no genera ningún evento</b>:
+        no hay integración, y el documento lo declara así.</p></div>
+      <div class="ficha"><h4>Siete extensiones</h4>
+        <p>5a transferencia no acreditada · 5b pago en efectivo · 7a número repetido ·
+        9a cobros insuficientes · 9b excedente · <b>12a pedido programado</b> ·
+        <b>12b programado pagado fuera de término</b>.</p></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="col"><div class="papel"><img src="img/doc-ds-cu03.png" alt="Diagrama de secuencia del CU-03"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <p class="bajada">De los doce pasos, solo <b>cinco cruzan la frontera</b> del sistema.
+        El resto son acciones del actor o respuestas internas.</p>
+      <div class="ficha"><h4>Los cinco eventos, con sus nombres</h4>
+        <p><code>consultarPedidosPendientesdePago()</code><br>
+        <code>seleccionarPedido(numeroPedido)</code><br>
+        <code>registrarCobro(numeroMovimiento, importe)</code><br>
+        <code>confirmarPago(numeroPedido)</code><br>
+        <code>volverAPedidosPendientes()</code></p></div>
+      <p class="bajada" style="font-size:.86rem">Saber qué NO es un evento del sistema es
+        tan parte del análisis como saber qué sí lo es.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="col">
+      <div class="ficha" style="margin-bottom:.7rem"><h4>C02 — Registrar cobro</h4>
+        <p><code>registrarCobro(numeroPedido, medio, referencia, importe)</code></p></div>
+      <ul class="pasos">
+        <li class="sis"><span class="p">1</span><span>Se creó una instancia de <b>Cobro</b>.</span></li>
+        <li><span class="p">2</span><span>Se asignaron medioDePago e importe con los valores informados.</span></li>
+        <li><span class="p">5</span><span>Se formó una asociación entre el Cobro y el Pedido.</span></li>
+        <li><span class="p">6</span><span>Se formó la asociación «Registra» entre el Empleado de Caja y el Cobro.</span></li>
+        <li><span class="p">7</span><span>El Cobro quedó asociado al CierreDeCaja de la jornada.</span></li>
+        <li class="ojo"><span class="p">8</span><span>El Pedido <b>conservó</b> su estado «Pendiente de pago».</span></li>
+      </ul>
+    </div>
+    <div class="col lado">
+      <div class="ficha"><h4>C03 — Confirmar cobro</h4>
+        <p><code>confirmarPagoCompleto(numeroPedido)</code></p></div>
+      <div class="ficha"><h4>Acá sí cambia el estado · cuatro casos</h4>
+        <p><b>Inmediato</b> → En preparación. <b>Programado anticipado</b> → Programado,
+        habilitado 35 min antes. <b>Programado justo al habilitar</b> → En preparación.
+        <b>Programado fuera de término</b> → Programado, pero sin horarioHabilitacion
+        hasta acordar uno nuevo. Si los cobros no cubren el total, queda Pendiente de pago.</p></div>
+      <div class="ficha alerta"><h4>Por qué son dos contratos</h4>
+        <p>Registrar un cobro <b>no</b> es confirmar el pago. Se pueden registrar varios cobros
+        parciales antes de que el total quede cubierto. Separarlos fue una decisión de análisis.</p></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="col"><div class="papel"><img src="img/doc-dominio.png" alt="Modelo de dominio"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <p class="bajada">De las trece clases del dominio, este caso de uso toca <b>cuatro</b>,
+        y son exactamente las que nombran los contratos.</p>
+      <ul class="lista">
+        <li><b>Pedido</b> — cambia de estado y de horarioHabilitacion.</li>
+        <li><b>Cobro</b> — se crea uno por cada verificación.</li>
+        <li><b>Empleado</b> — queda asociado por «Registra».</li>
+        <li><b>CierreDeCaja</b> — recibe el cobro de la jornada.</li>
+      </ul>
+      <p class="bajada" style="font-size:.86rem">Las cuatro están en el modelo de dominio.
+        Si un contrato nombrara una clase que no está ahí, sería un error de validación.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="col"><div class="papel"><img src="img/doc-dte.png" alt="Diagrama de transición de estados"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <p class="bajada">El mismo cambio de estado que describe el contrato C03,
+        visto desde el ciclo de vida del pedido.</p>
+      <ul class="lista">
+        <li><b>Pendiente de pago</b> es donde empieza este caso de uso.</li>
+        <li><b>En preparación</b> o <b>Programado</b> según el tipo de pedido.</li>
+        <li>La transición la dispara <b>confirmarPagoCompleto()</b>, no registrarCobro().</li>
+      </ul>
+      <p class="bajada" style="font-size:.86rem">El DTE y los contratos tienen que contar la misma
+        historia. Si no coinciden, uno de los dos está mal.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="col"><div class="papel"><img src="img/doc-analisis-cu03.png" alt="Modelo de análisis del CU-03"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <p class="bajada">Notación de Jacobson: <b>borde</b>, <b>control</b> y <b>entidad</b>.
+        Es el primer paso del análisis hacia el diseño.</p>
+      <ul class="lista">
+        <li><b>Borde</b> — <code>:UI Verificación de Pago</code>, la interfaz que opera Caja.</li>
+        <li><b>Control</b> — <code>:Coordinador de Verificación de Pago</code>.</li>
+        <li><b>Entidad</b> — <code>:Pedido</code>, <code>:Cobro</code> y <code>:CierreDeCaja</code>.</li>
+      </ul>
+      <div class="ficha alerta"><h4>Tres entidades, cuatro clases</h4>
+        <p>Los contratos tocan cuatro clases, pero el modelo de análisis dibuja tres:
+        <b>Empleado no quedó modelado</b>, aunque C02 forma con él la asociación «Registra».
+        Es la tercera diferencia que encontramos al recorrer la cadena.</p></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="col">
+      <div class="ficha alerta" style="margin-bottom:.8rem">
+        <h4>Dos diferencias que encontramos nosotros</h4>
+        <p>Al recorrer la cadena completa, los nombres y parámetros del diagrama de secuencia
+        no coinciden con los de los contratos que describen las mismas operaciones.</p></div>
+      <ul class="pasos">
+        <li class="ojo"><span class="p">DS</span><span><code>confirmarPago(numeroPedido)</code></span></li>
+        <li class="sis"><span class="p">C03</span><span><code>confirmarPagoCompleto(numeroPedido)</code></span></li>
+        <li class="ojo"><span class="p">DS</span><span><code>registrarCobro(numeroMovimiento, importe)</code></span></li>
+        <li class="sis"><span class="p">C02</span><span><code>registrarCobro(numeroPedido, medio, referencia, importe)</code></span></li>
+      </ul>
+    </div>
+    <div class="col lado">
+      <p class="bajada">Están en la entrega tal como se ve. Las presentamos porque
+        <b>son el resultado de haber validado los modelos entre sí</b>, y porque sabemos
+        qué corrección corresponde.</p>
+      <div class="ficha"><h4>La corrección propuesta</h4>
+        <p>Unificar sobre los contratos, que definen precondiciones y postcondiciones.
+        No alcanza con renombrar la flecha: <code>registrarCobro</code> pasa de dos parámetros
+        a cuatro, así que el diagrama de secuencia debe mostrar también el pedido
+        seleccionado, el medio de pago y la referencia.</p></div>
+      <p class="bajada" style="font-size:.86rem">Afecta a la Figura 3 y a los contratos C02 y C03.
+        Encontrarlas requirió recorrer el caso de uso, el diagrama de secuencia, los dos contratos
+        y el modelo de análisis a la vez.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="3" data-tit="Los otros cuatro casos de uso" data-keys="cu01 cu02 cu04 cu05 iniciar sesion registrar pedido preparacion arquear cerrar caja ticket">
+  <div class="ceja"><b>09</b> Los otros cuatro casos de uso</div>
+  <h2>La misma cadena, cuatro veces más</h2>
+  <div class="cuerpo">
+    <div class="col"><div class="papel"><img src="img/doc-ds-cu04.png" alt="Diagramas de secuencia CU-04 y CU-05"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <p class="bajada">Cada uno tiene su caso de uso redactado, su diagrama de secuencia
+        y su modelo de análisis. Los contratos son cinco, repartidos así:</p>
+      <ul class="lista">
+        <li data-cu="1"><b>CU-01 Iniciar sesión</b> — identifica al usuario y habilita su rol.
+          <span style="color:var(--humo)">No tiene contrato: no modifica el estado del dominio.</span></li>
+        <li data-cu="2"><b>CU-02 Registrar pedido</b> — crea el pedido y sus líneas. Contrato <b>C01</b>.</li>
+        <li data-cu="4"><b>CU-04 Gestionar preparación de pedido</b> — Cocina registra el fin.
+          Contrato <b>C04</b>, y <b>acá se crea el Ticket</b>.</li>
+        <li data-cu="5"><b>CU-05 Arquear y cerrar caja</b> — recaudación neta y diferencias. Contrato <b>C05</b>.</li>
+      </ul>
+      <p class="bajada" style="font-size:.88rem">El CU-03 se lleva dos contratos, C02 y C03,
+        porque registrar un cobro y confirmar el pago son operaciones distintas.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="2" data-tit="Viabilidad y costos" data-keys="viabilidad costos presupuesto gantt hardware software personal inversion coprocier horas">
+  <div class="ceja"><b>10</b> Viabilidad técnica y económica</div>
+  <h2>Qué costaría construirlo</h2>
+  <div class="cuerpo">
+    <div class="col"><div class="papel"><img src="img/doc-gantt.png" alt="Diagrama de Gantt del desarrollo"><span class="lup">clic para ampliar</span></div></div>
+    <div class="col lado">
+      <div class="plata">
+        <div class="fila2"><span>Hardware</span><b>3.122.581</b></div>
+        <div class="fila2"><span>Software, primer año</span><b>919.497</b></div>
+        <div class="fila2"><span>Trabajo profesional · 320 h</span><b>23.528.700</b></div>
+        <div class="fila2 total"><span>Inversión inicial</span><b>27.570.779</b></div>
+      </div>
+      <ul class="lista">
+        <li><b>320 horas en 8 semanas</b>, del 01/03 al 23/04 de 2027.</li>
+        <li>Honorarios según <b>COPROCIER</b>, agosto de 2026.</li>
+        <li>Hardware cotizado con proveedor y garantía, al 09/11/2026.</li>
+      </ul>
+      <p class="bajada" style="font-size:.86rem">El dueño no fijó presupuesto, pero está dispuesto
+        a pagar mantenimiento. La viabilidad queda sujeta a su conformidad.</p>
+    </div>
+  </div>
+</section>
+
+<section class="vista" data-min="1" data-tit="Conclusión" data-keys="conclusion cierre aprendizaje gracias final">
+  <div class="ceja"><b>11</b> Conclusión</div>
+  <h2>Lo que nos llevamos</h2>
+  <div class="cuerpo">
+    <div class="col">
+      <ul class="lista" style="gap:1.1rem">
+        <li><b>Tuvimos que rehacer trabajo ya cerrado.</b> En el tercer avance redujimos el alcance
+          a cinco casos de uso y sumamos Cobro y Ticket al dominio. Eso obligó a revisar contratos
+          y diagramas que ya dábamos por terminados. Es la parte del Proceso Unificado que se
+          entiende recién cuando te pasa.</li>
+        <li><b>Nos costó separar el negocio de la implementación.</b> Varias veces pusimos en el
+          modelo de dominio cosas que eran decisiones de programación, y hubo que sacarlas.</li>
+        <li><b>Trabajar sobre un negocio real ayuda y complica.</b> No siempre teníamos el dato
+          exacto. Cuando pasó, lo dejamos marcado en el informe en vez de inventar un número.</li>
+      </ul>
+    </div>
+    <div class="col lado">
+      <blockquote class="cita">«No tenemos ningún sistema.»<cite>Donde empezó todo</cite></blockquote>
+      <p class="bajada">Seis meses después hay un modelo de dominio, cinco casos de uso con sus
+        contratos, un prototipo navegable y un presupuesto con cotizaciones reales.</p>
+      <div class="ficha"><h4>Gracias</h4><p>Grupo 11 · Comisión 2KA01</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="salto"><div class="cuadro">
+  <input id="sq" type="text" placeholder="Saltar a… escribí «dominio», «bloque», «prototipo»…" autocomplete="off">
+  <ul id="sl"></ul></div></div>
+
+<div id="lupa"><img id="lupaimg" alt=""><div class="ayuda">rueda o + − amplía · arrastrar mueve · Esc sale</div></div>
+
+<div id="avisoIframe" hidden>El teclado está dentro del prototipo · <b>clic afuera</b> para recuperarlo</div>
+
+<div id="pista">← → avanzar · / saltar a cualquier vista</div>
+
+<script>
+(function(){
+"use strict";
+var vistas=[].slice.call(document.querySelectorAll('.vista'));
+var riel=document.getElementById('riel'), i=0;
+
+/* ---------- riel ---------- */
+vistas.forEach(function(v,n){
+  var b=document.createElement('button');
+  b.title=n+'. '+v.dataset.tit;
+  b.setAttribute('aria-label',v.dataset.tit);
+  b.addEventListener('click',function(){ir(n)});
+  riel.appendChild(b);
+});
+var ticks=[].slice.call(riel.children);
+
+/* ---------- pestañas del CU-03 ---------- */
+var cad=document.getElementById('cad'), tabs=[], paneles=[];
+if(cad){
+  tabs=[].slice.call(cad.querySelectorAll('button'));
+  paneles=[].slice.call(cad.parentNode.querySelectorAll('.panel'));
+  tabs.forEach(function(b,k){ b.addEventListener('click',function(){panel(k)}) });
+}
+function panel(k){
+  tabs.forEach(function(x,j){x.setAttribute('aria-selected',j===k?'true':'false')});
+  paneles.forEach(function(p,j){p.classList.toggle('on',j===k)});
+}
+
+/* ---------- navegar ---------- */
+function ir(n,sub){
+  if(n<0||n>=vistas.length)return;
+  if(n!==i){
+    vistas[i].classList.remove('on'); ticks[i].setAttribute('aria-current','false');
+    i=n;
+    vistas[i].classList.add('on'); ticks[i].setAttribute('aria-current','true');
+  }
+  /* entrar a la vista del CU-03 siempre vuelve al caso de uso, salvo que se pida otra pestaña */
+  if(paneles.length && vistas[i].contains(cad)) panel(typeof sub==='number'?sub:0);
+}
+
+/* ---------- lupa ---------- */
+var lupa=document.getElementById('lupa'), limg=document.getElementById('lupaimg');
+var esc=1,px=0,py=0,ar=false,sx=0,sy=0;
+function aplicar(){limg.style.transform='translate('+px+'px,'+py+'px) scale('+esc+')'}
+function ajustar(){
+  var iw=limg.naturalWidth||limg.width, ih=limg.naturalHeight||limg.height;
+  if(!iw||!ih){esc=1;px=0;py=0;return aplicar()}
+  esc=Math.min((innerWidth*.94)/iw,(innerHeight*.9)/ih);
+  if(esc>1)esc=1;
+  px=0;py=0;aplicar();
+}
+function cerrarLupa(){ lupa.classList.remove('on','arrastra'); ar=false }
+document.addEventListener('click',function(e){
+  var p=e.target.closest&&e.target.closest('.papel');
+  if(!p||lupa.classList.contains('on'))return;
+  var im=p.querySelector('img'); if(!im)return;
+  limg.onload=ajustar; limg.src=im.src;
+  if(limg.complete)ajustar();
+  lupa.classList.add('on');
+});
+lupa.addEventListener('wheel',function(e){e.preventDefault();
+  esc=Math.min(8,Math.max(.1,esc*(e.deltaY<0?1.12:.89)));aplicar()},{passive:false});
+lupa.addEventListener('mousedown',function(e){ar=true;sx=e.clientX-px;sy=e.clientY-py;lupa.classList.add('arrastra')});
+window.addEventListener('mousemove',function(e){if(!ar)return;px=e.clientX-sx;py=e.clientY-sy;aplicar()});
+window.addEventListener('mouseup',function(){ar=false;lupa.classList.remove('arrastra')});
+window.addEventListener('blur',function(){ar=false;lupa.classList.remove('arrastra')});
+
+/* ---------- buscador con destinos reales ---------- */
+var salto=document.getElementById('salto'),sq=document.getElementById('sq'),sl=document.getElementById('sl');
+var sel=0,res=[],destinos=[];
+vistas.forEach(function(v,n){
+  destinos.push({n:n,sub:null,t:v.dataset.tit,k:(v.dataset.keys||'')});
+});
+if(tabs.length){
+  var iCU=vistas.findIndex(function(v){return v.contains(cad)});
+  var extra=['pasos escenario principal actor extensiones',
+             'secuencia ds eventos mensajes sistema figura 3',
+             'contratos c02 c03 precondiciones postcondiciones operacion',
+             'dominio clases pedido cobro empleado cierredecaja',
+             'estados dte transicion ciclo de vida',
+             'analisis jacobson borde control entidad figura 8',
+             'validacion incoherencia diferencias nombres parametros'];
+  tabs.forEach(function(b,k){
+    destinos.push({n:iCU,sub:k,t:'CU-03 · '+b.textContent,k:extra[k]||''});
+  });
+}
+function norm(x){return x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[-_.·\s]+/g,' ').replace(/\bcu (\d)/g,'cu$1')}
+function listar(){
+  var q=norm(sq.value.trim());
+  var palabras=q?q.split(' ').filter(Boolean):[];
+  res=destinos.filter(function(o){
+    var heno=norm(o.t+' '+o.k);
+    return palabras.every(function(p){return heno.indexOf(p)>=0});
+  });
+  sel=0; sl.innerHTML='';
+  res.forEach(function(o,k){
+    var li=document.createElement('li');
+    var num=document.createElement('span'); num.className='num';
+    num.textContent=(o.n<10?'0':'')+o.n+(o.sub!==null?'.'+(o.sub+1):'');
+    var tx=document.createElement('span'); tx.textContent=o.t;
+    li.appendChild(num); li.appendChild(tx);
+    if(!k)li.className='sel';
+    li.addEventListener('click',function(){elegir(o)});
+    sl.appendChild(li);
+  });
+}
+function marcar(){
+  [].forEach.call(sl.children,function(li,k){
+    li.className=k===sel?'sel':'';
+    if(k===sel&&li.scrollIntoView)li.scrollIntoView({block:'nearest'});
+  });
+}
+var focoPrevio=null;
+function abrir(){ focoPrevio=document.activeElement; salto.classList.add('on'); sq.value=''; listar(); sq.focus() }
+function cerrar(){ salto.classList.remove('on'); if(focoPrevio&&focoPrevio.focus)focoPrevio.focus() }
+function elegir(o){ ir(o.n,o.sub===null?undefined:o.sub); cerrar() }
+sq.addEventListener('input',listar);
+
+/* ---------- aviso de teclado en el iframe ---------- */
+var aviso=document.getElementById('avisoIframe');
+window.addEventListener('blur',function(){
+  setTimeout(function(){
+    var a=document.activeElement;
+    aviso.hidden=!(a&&a.tagName==='IFRAME');
+  },0);
+});
+window.addEventListener('focus',function(){aviso.hidden=true});
+document.addEventListener('click',function(e){
+  if(e.target.tagName!=='IFRAME')aviso.hidden=true;
+});
+
+/* ---------- teclado ---------- */
+document.addEventListener('keydown',function(e){
+  if(e.repeat)return;
+  var abierto=salto.classList.contains('on');
+
+  if(abierto){
+    if(e.key==='Escape'){e.preventDefault();return cerrar()}
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();return cerrar()}
+    if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(res.length-1,sel+1);return marcar()}
+    if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);return marcar()}
+    if(e.key==='Enter'&&res[sel]){e.preventDefault();return elegir(res[sel])}
+    return;
+  }
+  if(lupa.classList.contains('on')){
+    if(e.key==='Escape')cerrarLupa();
+    else if(e.key==='+'||e.key==='='){esc=Math.min(8,esc*1.2);aplicar()}
+    else if(e.key==='-'){esc=Math.max(.1,esc/1.2);aplicar()}
+    else if(e.key==='0'||e.key.toLowerCase()==='f')ajustar();
+    return;
+  }
+  if(e.key==='/'||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')){e.preventDefault();return abrir()}
+
+  /* espacio sobre un control enfocado lo activa, no avanza */
+  var ctrl=document.activeElement&&/^(BUTTON|A|INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if(e.key===' '&&ctrl)return;
+
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){
+    e.preventDefault();
+    if(paneles.length&&vistas[i].contains(cad)){
+      var act=tabs.findIndex(function(x){return x.getAttribute('aria-selected')==='true'});
+      if(act>-1&&act<tabs.length-1)return panel(act+1);   /* recorre la cadena antes de salir */
+    }
+    return ir(i+1);
+  }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){
+    e.preventDefault();
+    if(paneles.length&&vistas[i].contains(cad)){
+      var a2=tabs.findIndex(function(x){return x.getAttribute('aria-selected')==='true'});
+      if(a2>0)return panel(a2-1);
+    }
+    return ir(i-1);
+  }
+  if(e.key==='Home')return ir(0);
+  if(e.key==='End')return ir(vistas.length-1);
+});
+
+vistas[0].classList.add('on'); ticks[0].setAttribute('aria-current','true');
+document.getElementById('rs').textContent=vistas[0].dataset.min+' min';
+setTimeout(function(){document.getElementById('pista').classList.add('ido')},6500);
+})();
+</script>
+</body>
+</html>
